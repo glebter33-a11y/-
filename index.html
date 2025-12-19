@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Dino Game Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f7f7f7;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            position: relative;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 800px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            background-color: #f7f7f7;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .controls {
+            padding: 20px;
+            background-color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-container {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .controls-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #startBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #startBtn:hover {
+            background-color: #45a049;
+        }
+
+        #pauseBtn {
+            background-color: #FF9800;
+            color: white;
+        }
+
+        #pauseBtn:hover {
+            background-color: #f57c00;
+        }
+
+        #restartBtn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        #restartBtn:hover {
+            background-color: #0b7dda;
+        }
+
+        .instructions {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions p {
+            color: #555;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #eee;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            border: 1px solid #ccc;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 10;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .game-over h2 {
+            color: #e74c3c;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .game-over .final-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 15px 0;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #777;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            #gameCanvas {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Chrome Dino Game</h1>
+            <p class="subtitle">Клон знаменитой игры из Google Chrome</p>
+        </header>
+        
+        <div class="game-container">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <div class="controls">
+                <div class="score-container">
+                    Счет: <span id="score">0</span> | Рекорд: <span id="highScore">0</span>
+                </div>
+                
+                <div class="controls-buttons">
+                    <button id="startBtn">Старт</button>
+                    <button id="pauseBtn">Пауза</button>
+                    <button id="restartBtn">Заново</button>
+                </div>
+                
+                <p>Используйте <span class="key">ПРОБЕЛ</span>, <span class="key">СТРЕЛКУ ВВЕРХ</span> или клик для прыжка</p>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Как играть:</h3>
+            <p>Управляйте динозавриком, перепрыгивая через кактусы. Игра становится сложнее со временем.</p>
+            <ul>
+                <li>Нажмите <span class="key">ПРОБЕЛ</span>, <span class="key">СТРЕЛКУ ВВЕРХ</span> или кликните мышью, чтобы прыгнуть</li>
+                <li>Избегайте столкновений с кактусами</li>
+                <li>Каждый кактус приносит 1 очко</li>
+                <li>Скорость игры увеличивается каждые 100 очков</li>
+            </ul>
+        </div>
+        
+        <div class="game-over" id="gameOverScreen">
+            <h2>Игра окончена!</h2>
+            <p>Ваш результат:</p>
+            <div class="final-score" id="finalScore">0</div>
+            <p>Нажмите "Заново", чтобы попробовать снова</p>
+        </div>
+        
+        <div class="footer">
+            <p>Клон игры Dino из Google Chrome | Создано с использованием HTML5 Canvas и JavaScript</p>
+        </div>
+    </div>
+
+    <script>
+        // Получаем элементы DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+
+        // Настройки игры
+        const GAME_SPEED_INITIAL = 5;
+        const GRAVITY = 0.5;
+        const JUMP_FORCE = -12;
+        const GROUND_HEIGHT = 50;
+        const DINO_WIDTH = 40;
+        const DINO_HEIGHT = 70;
+        const CACTUS_WIDTH_MIN = 20;
+        const CACTUS_WIDTH_MAX = 40;
+        const CACTUS_HEIGHT_MIN = 40;
+        const CACTUS_HEIGHT_MAX = 70;
+        const CACTUS_GAP_MIN = 300;
+        const CACTUS_GAP_MAX = 500;
+
+        // Переменные игры
+        let gameSpeed = GAME_SPEED_INITIAL;
+        let score = 0;
+        let highScore = localStorage.getItem('dinoHighScore') || 0;
+        let gameRunning = false;
+        let gamePaused = false;
+        let lastTime = 0;
+        let animationId = null;
+
+        // Объект динозавра
+        const dino = {
+            x: 80,
+            y: canvas.height - GROUND_HEIGHT - DINO_HEIGHT,
+            width: DINO_WIDTH,
+            height: DINO_HEIGHT,
+            velocityY: 0,
+            isJumping: false,
+            jump: function() {
+                if (!this.isJumping) {
+                    this.velocityY = JUMP_FORCE;
+                    this.isJumping = true;
+                }
+            },
+            update: function() {
+                // Применяем гравитацию
+                this.velocityY += GRAVITY;
+                this.y += this.velocityY;
+                
+                // Проверяем, чтобы динозавр не упал ниже земли
+                const groundLevel = canvas.height - GROUND_HEIGHT - this.height;
+                if (this.y > groundLevel) {
+                    this.y = groundLevel;
+                    this.isJumping = false;
+                    this.velocityY = 0;
+                }
+            },
+            draw: function() {
+                // Рисуем тело динозавра
+                ctx.fillStyle = '#555';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Рисуем ноги
+                ctx.fillStyle = '#333';
+                ctx.fillRect(this.x - 5, this.y + this.height - 10, 15, 10);
+                ctx.fillRect(this.x + this.width - 10, this.y + this.height - 10, 15, 10);
+                
+                // Рисуем глаз
+                ctx.fillStyle = '#000';
+                ctx.fillRect(this.x + this.width - 10, this.y + 10, 5, 5);
+                
+                // Рисуем улыбку
+                ctx.beginPath();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.moveTo(this.x + 10, this.y + 30);
+                ctx.lineTo(this.x + 25, this.y + 30);
+                ctx.stroke();
+            },
+            reset: function() {
+                this.y = canvas.height - GROUND_HEIGHT - this.height;
+                this.velocityY = 0;
+                this.isJumping = false;
+            }
+        };
+
+        // Массив кактусов
+        let cacti = [];
+
+        // Класс кактуса
+        class Cactus {
+            constructor() {
+                this.width = Math.random() * (CACTUS_WIDTH_MAX - CACTUS_WIDTH_MIN) + CACTUS_WIDTH_MIN;
+                this.height = Math.random() * (CACTUS_HEIGHT_MAX - CACTUS_HEIGHT_MIN) + CACTUS_HEIGHT_MIN;
+                this.x = canvas.width;
+                this.y = canvas.height - GROUND_HEIGHT - this.height;
+                this.passed = false;
+            }
+            
+            update() {
+                this.x -= gameSpeed;
+                
+                // Проверяем, прошел ли игрок мимо кактуса
+                if (!this.passed && this.x + this.width < dino.x) {
+                    this.passed = true;
+                    score++;
+                    scoreElement.textContent = score;
+                    
+                    // Увеличиваем скорость каждые 100 очков
+                    if (score % 100 === 0) {
+                        gameSpeed += 0.5;
+                    }
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Рисуем детали кактуса
+                ctx.fillStyle = '#27ae60';
+                // Полоски на кактусе
+                for (let i = 0; i < this.height; i += 10) {
+                    ctx.fillRect(this.x, this.y + i, this.width, 3);
+                }
+            }
+            
+            // Проверка столкновения с динозавром
+            collidesWith(dino) {
+                return dino.x < this.x + this.width &&
+                       dino.x + dino.width > this.x &&
+                       dino.y < this.y + this.height &&
+                       dino.y + dino.height > this.y;
+            }
+        }
+
+        // Функция для рисования земли
+        function drawGround() {
+            ctx.fillStyle = '#777';
+            ctx.fillRect(0, canvas.height - GROUND_HEIGHT, canvas.width, GROUND_HEIGHT);
+            
+            // Рисуем траву сверху земли
+            ctx.fillStyle = '#555';
+            ctx.fillRect(0, canvas.height - GROUND_HEIGHT, canvas.width, 5);
+            
+            // Рисуем узор на земле
+            ctx.fillStyle = '#666';
+            for (let i = 0; i < canvas.width; i += 30) {
+                ctx.fillRect(i, canvas.height - GROUND_HEIGHT + 10, 15, 5);
+            }
+        }
+
+        // Функция для рисования облаков
+        function drawClouds() {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            // Статичные облака на заднем плане
+            ctx.beginPath();
+            ctx.arc(200, 80, 25, 0, Math.PI * 2);
+            ctx.arc(230, 70, 30, 0, Math.PI * 2);
+            ctx.arc(260, 80, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(500, 120, 20, 0, Math.PI * 2);
+            ctx.arc(530, 110, 25, 0, Math.PI * 2);
+            ctx.arc(560, 120, 20, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Функция для генерации кактусов
+        function generateCactus() {
+            // Создаем новый кактус с случайным интервалом
+            const lastCactus = cacti[cacti.length - 1];
+            const minGap = CACTUS_GAP_MIN - (gameSpeed * 10);
+            const maxGap = CACTUS_GAP_MAX - (gameSpeed * 10);
+            const gap = Math.max(minGap, Math.random() * (maxGap - minGap) + minGap);
+            
+            if (!lastCactus || lastCactus.x + lastCactus.width < canvas.width - gap) {
+                cacti.push(new Cactus());
+            }
+        }
+
+        // Функция обновления игры
+        function updateGame(timestamp) {
+            if (!gameRunning || gamePaused) return;
+            
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+            
+            // Очищаем canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем фон
+            ctx.fillStyle = '#f7f7f7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем облака
+            drawClouds();
+            
+            // Обновляем и рисуем динозавра
+            dino.update();
+            dino.draw();
+            
+            // Генерируем кактусы
+            if (Math.random() < 0.02) {
+                generateCactus();
+            }
+            
+            // Обновляем и рисуем кактусы
+            for (let i = cacti.length - 1; i >= 0; i--) {
+                cacti[i].update();
+                cacti[i].draw();
+                
+                // Проверяем столкновение
+                if (cacti[i].collidesWith(dino)) {
+                    endGame();
+                    return;
+                }
+                
+                // Удаляем кактусы, которые ушли за экран
+                if (cacti[i].x + cacti[i].width < 0) {
+                    cacti.splice(i, 1);
+                }
+            }
+            
+            // Рисуем землю
+            drawGround();
+            
+            // Продолжаем анимацию
+            animationId = requestAnimationFrame(updateGame);
+        }
+
+        // Функция начала игры
+        function startGame() {
+            if (gameRunning && !gamePaused) return;
+            
+            if (!gameRunning) {
+                // Сброс игры
+                resetGame();
+                gameRunning = true;
+                startBtn.textContent = "Продолжить";
+            }
+            
+            if (gamePaused) {
+                gamePaused = false;
+                pauseBtn.textContent = "Пауза";
+            }
+            
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(updateGame);
+        }
+
+        // Функция паузы игры
+        function pauseGame() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            pauseBtn.textContent = gamePaused ? "Продолжить" : "Пауза";
+            
+            if (!gamePaused) {
+                lastTime = performance.now();
+                animationId = requestAnimationFrame(updateGame);
+            } else {
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        // Функция завершения игры
+        function endGame() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            
+            // Обновляем рекорд
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('dinoHighScore', highScore);
+                highScoreElement.textContent = highScore;
+            }
+            
+            // Показываем экран окончания игры
+            finalScoreElement.textContent = score;
+            gameOverScreen.style.display = 'block';
+        }
+
+        // Функция сброса игры
+        function resetGame() {
+            // Сброс переменных
+            score = 0;
+            gameSpeed = GAME_SPEED_INITIAL;
+            scoreElement.textContent = score;
+            highScoreElement.textContent = highScore;
+            
+            // Сброс динозавра
+            dino.reset();
+            
+            // Очистка кактусов
+            cacti = [];
+            
+            // Скрываем экран окончания игры
+            gameOverScreen.style.display = 'none';
+            
+            // Очищаем canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем начальное состояние
+            ctx.fillStyle = '#f7f7f7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawClouds();
+            dino.draw();
+            drawGround();
+        }
+
+        // Обработчики событий
+        startBtn.addEventListener('click', startGame);
+        
+        pauseBtn.addEventListener('click', pauseGame);
+        
+        restartBtn.addEventListener('click', function() {
+            resetGame();
+            startGame();
+        });
+
+        // Обработка нажатия клавиш
+        document.addEventListener('keydown', function(event) {
+            if (event.code === 'Space' || event.key === ' ' || event.code === 'ArrowUp') {
+                event.preventDefault();
+                if (gameRunning && !gamePaused) {
+                    dino.jump();
+                } else if (!gameRunning) {
+                    startGame();
+                }
+            }
+            
+            // Пауза при нажатии Escape
+            if (event.code === 'Escape' && gameRunning) {
+                pauseGame();
+            }
+        });
+
+        // Обработка кликов мыши для прыжка
+        canvas.addEventListener('click', function() {
+            if (gameRunning && !gamePaused) {
+                dino.jump();
+            }
+        });
+
+        // Инициализация игры
+        function init() {
+            highScoreElement.textContent = highScore;
+            
+            // Рисуем начальный экран
+            ctx.fillStyle = '#f7f7f7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawClouds();
+            dino.draw();
+            drawGround();
+            
+            // Добавляем текст "Нажмите Старт"
+            ctx.fillStyle = '#666';
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Нажмите "Старт", чтобы начать игру', canvas.width / 2, canvas.height / 2);
+        }
+
+        // Запускаем инициализацию при загрузке страницы
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
